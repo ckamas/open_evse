@@ -19,6 +19,7 @@ function StatusViewModel(baseEndpoint) {
     "comm_sent": 0,
     "comm_success": 0,
     "amp": 0,
+    "volt": 0,
     "pilot": 0,
     "temp1": 0,
     "temp2": 0,

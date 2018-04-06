@@ -447,6 +447,7 @@ handleStatus(AsyncWebServerRequest *request) {
   s += "\"comm_success\":" + String(comm_success) + ",";
 
   s += "\"amp\":" + String(amp) + ",";
+  s += "\"volt\":" + String(volt) + ",";
   s += "\"pilot\":" + String(pilot) + ",";
   s += "\"temp1\":" + String(temp1) + ",";
   s += "\"temp2\":" + String(temp2) + ",";
@@ -586,6 +587,7 @@ handleUpdate(AsyncWebServerRequest *request) {
   s += "\"packets_sent\":\"" + String(packets_sent) + "\",";
   s += "\"packets_success\":\"" + String(packets_success) + "\",";
   s += "\"amp\":" + amp + ",";
+  s += "\"volt\":" + volt + ",";
   s += "\"pilot\":" + pilot + ",";
   s += "\"temp1\":" + temp1 + ",";
   s += "\"temp2\":" + temp2 + ",";

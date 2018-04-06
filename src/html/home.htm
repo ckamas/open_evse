@@ -310,12 +310,14 @@
             <table>
               <tr>
                 <th>Current</th>
+                <th>Voltage</th>
                 <th>Energy</th>
                 <th>Temp</th>
                 <th>Elapsed</th>
               </tr>
               <tr>
                 <td><span data-bind="text: scaleString(status.amp(), 1000, 2) + ' A'"></span></td>
+                <td><span data-bind="text: scaleString(status.volt(), 1000, 2) + ' V'"></span></td>
                 <td><span data-bind="text: scaleString(status.wattsec(), 3600000, 2) + ' kWh'"></span></td>
                 <td><span data-bind="text: scaleString(status.temp1(), 10, 1) + ' &deg;C'"></span></td>
                 <td><span data-bind="text: openevse.time.elapsed"></span></td>
@@ -445,6 +447,10 @@
                 <td>Current Now:</td>
                 <td><span data-bind="text: scaleString(status.amp(), 1000, 2) + ' A'"></span></td>
               </tr>
+              <tr>
+                <td>Voltage Now:</td>
+                <td><span data-bind="text: scaleString(status.volt(), 1000, 2) + ' V'"></span></td>
+              </tr> 
               <tr>
                 <td>Temp1:</td>
                 <td><span data-bind="text: scaleString(status.temp1(), 10, 1) + ' &deg;C'"></span></td>
