@@ -37,7 +37,7 @@
 #else
 #include "WProgram.h" // shouldn't need this but arduino sometimes messes up and puts inside an #ifdef
 #endif // ARDUINO
-#define VERSION "4.8.0"
+#define VERSION "4.8.1"
 
 #include "Language_default.h"   //Default language should always be included as bottom layer
 
@@ -125,6 +125,20 @@
 #define DEFAULT_VOLT_OFFSET (46800)     // calibrated for Craig K OpenEVSE II build
 //#define DEFAULT_VOLT_OFFSET (12018)     // calibrated for lincomatic's OEII
 #endif // OPENEVSE_2
+
+// Support for Chuck Kamas' modification to the UL OpenEVSE board, which has alternate wiring for a voltmeter for L1/L2.
+#define OPENEVSE_CCK
+#ifdef OPENEVSE_CCK
+// If the AC voltage is > 150,000 mV, then it's L2. Else, L1.
+#define L2_VOLTAGE_THRESHOLD (150000)
+#define VOLTMETER
+// 35 ms is just a bit longer than 1.5 cycles at 50 Hz
+#define VOLTMETER_POLL_INTERVAL (35)
+// This is just a wild guess
+#define DEFAULT_VOLT_SCALE_FACTOR (70)     // original guess
+#define DEFAULT_VOLT_OFFSET (0)  // original guess
+#endif // OPENEVSE_CCK
+
 
 // GFI support
 #define GFI
@@ -357,7 +371,12 @@
 #ifdef VOLTMETER
 // N.B. Note, ADC2 is already used as PP_PIN so beware of potential clashes
 // voltmeter pin is ADC2 on OPENEVSE_2
+#ifdef OPENEVSE_CCK
+#define VOLTMETER_PIN 3 // analog AC Line voltage voltmeter pin ADCx
+#endif // OPENEVSE_CCK
+#ifdef OPENEVSE_2
 #define VOLTMETER_PIN 2 // analog AC Line voltage voltmeter pin ADCx
+#endif // OPENEVSE_2
 #endif // VOLTMETER
 #ifdef OPENEVSE_2
 // This pin must match the last write to CHARGING_PIN, modulo a delay. If
