@@ -1,4 +1,3 @@
-/* global $, ko, OpenEvseWiFiViewModel */
 
 (function() {
   "use strict";
