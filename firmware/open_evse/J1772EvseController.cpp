@@ -1467,6 +1467,18 @@ void J1772EVSEController::Update(uint8_t forcetransition)
   unsigned long curms = millis();
   WDT_RESET();
 
+#ifdef VOLTMETER
+  // read the AC voltage in every state (A/B/C/fault/sleep/disabled), before
+  // any early return below. Blocks for VOLTMETER_POLL_INTERVAL ms.
+  static unsigned long s_lastVoltMs;
+  static uint8_t s_voltRead;
+  if (!s_voltRead || ((curms - s_lastVoltMs) >= VOLTMETER_UPDATE_MS)) {
+    ReadVoltmeter();
+    s_voltRead = 1;
+    s_lastVoltMs = millis();
+  }
+#endif // VOLTMETER
+
   if (m_EvseState == EVSE_STATE_DISABLED) {
     m_PrevEvseState = m_EvseState; // cancel state transition
     return;
@@ -2033,9 +2045,6 @@ if (TempChkEnabled()) {
 
   m_PrevEvseState = prevevsestate;
 
-#ifdef VOLTMETER
-  ReadVoltmeter();
-#endif // VOLTMETER
 #ifdef AMMETER
   if (((m_EvseState == EVSE_STATE_C) && (m_CurrentScaleFactor > 0))
 #ifdef ECVF_AMMETER_CAL  
@@ -2497,12 +2506,41 @@ void J1772EVSEController::SetVoltmeter(uint16_t scale,uint32_t offset)
 
 uint32_t J1772EVSEController::ReadVoltmeter()
 {
+#ifdef OPENEVSE_CCK
+  // CCK board: the ADC sees a sine riding on a DC bias. Compute the true RMS
+  // of the AC part over a whole number of line cycles:
+  //   rms = sqrt( mean(x^2) - mean(x)^2 )   (the bias cancels)
+  // integer math only. n <= ~1000, x <= 1023: sum < 2^20, sumsq < 2^30.
+  uint32_t sum = 0, sumsq = 0;
+  uint16_t n = 0;
+  for(uint32_t start_time = millis(); (millis() - start_time) < VOLTMETER_POLL_INTERVAL; ) {
+    uint32_t x = adcVoltMeter.read();
+    sum += x;
+    sumsq += x * x;
+    n++;
+  }
+  // variance in 1/256 count^2 units: 256*(n*sumsq - sum^2)/n^2
+  uint64_t num = (uint64_t)n * sumsq - (uint64_t)sum * sum;
+  uint32_t var256 = (uint32_t)((num << 8) / ((uint32_t)n * n));
+  // integer sqrt -> rms in 1/16 count
+  uint32_t rms16 = 0, bit = 1UL << 30;
+  while (bit > var256) bit >>= 2;
+  while (bit) {
+    if (var256 >= rms16 + bit) { var256 -= rms16 + bit; rms16 = (rms16 >> 1) + bit; }
+    else rms16 >>= 1;
+    bit >>= 2;
+  }
+  int32_t mv = ((int32_t)rms16 * (int32_t)m_VoltScaleFactor) / 16 + (int32_t)m_VoltOffset;
+  if (mv < 0) mv = 0; // never let a negative result wrap to a huge uint32
+  m_Voltage = (uint32_t)mv;
+#else
   unsigned int peak = 0;
   for(uint32_t start_time = millis(); (millis() - start_time) < VOLTMETER_POLL_INTERVAL; ) {
     unsigned int val = adcVoltMeter.read();
     if (val > peak) peak = val;
   }
   m_Voltage = ((uint32_t)peak) * ((uint32_t)m_VoltScaleFactor) + m_VoltOffset;
+#endif // OPENEVSE_CCK
   return m_Voltage;
 }
 #endif // VOLTMETER
