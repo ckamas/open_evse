@@ -161,8 +161,6 @@ extern AutoCurrentCapacityController g_ACCController;
 // If the AC voltage is > 150,000 mV, then it's L2. Else, L1.
 #define L2_VOLTAGE_THRESHOLD (150000)
 #define VOLTMETER
-// 35 ms is just a bit longer than 1.5 cycles at 50 Hz
-#define VOLTMETER_POLL_INTERVAL (35)
 // This is just a wild guess
 // #define VOLTMETER_SCALE_FACTOR (266)     // original guess
 //#define DEFAULT_VOLT_SCALE_FACTOR (262)        // calibrated for Craig K OpenEVSE II build
@@ -171,6 +169,31 @@ extern AutoCurrentCapacityController g_ACCController;
 //#define DEFAULT_VOLT_OFFSET (46800)     // calibrated for Craig K OpenEVSE II build
 #define DEFAULT_VOLT_OFFSET (12018)     // calibrated for lincomatic's OEII
 #endif // OPENEVSE_2
+
+// Support for Chuck Kamas' modification to the UL OpenEVSE board, which has alternate wiring for a voltmeter for L1/L2.
+// Enable with -D OPENEVSE_CCK. The voltmeter input is a sine on a DC bias; it is
+// read as the true RMS of the AC part (bias removed): mV = rms_counts * scale + offset.
+// Defaults are the earlier "sine 0.707" calibration and MUST be re-calibrated (see $SM).
+#ifdef OPENEVSE_CCK
+#define VOLTMETER
+// If the AC voltage is > 150000 mV, then it's L2. Else, L1.
+#define L2_VOLTAGE_THRESHOLD (150000)
+#define DEFAULT_VOLT_SCALE_FACTOR (2778)
+#define DEFAULT_VOLT_OFFSET (-5998L)
+#endif // OPENEVSE_CCK
+
+#ifdef VOLTMETER
+// The ADC is averaged over a whole number of line cycles. 100 ms is exactly
+// 5 cycles at 50 Hz and 6 cycles at 60 Hz. A window that is not a whole
+// number of cycles makes the result depend on where in the cycle it starts.
+#ifndef VOLTMETER_POLL_INTERVAL
+#define VOLTMETER_POLL_INTERVAL (100)
+#endif
+// the voltmeter is sampled this often, in every EVSE state
+#ifndef VOLTMETER_UPDATE_MS
+#define VOLTMETER_UPDATE_MS (1000UL)
+#endif
+#endif // VOLTMETER
 
 // GFI support
 #define GFI

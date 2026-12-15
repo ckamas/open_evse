@@ -43,7 +43,11 @@
 #ifdef VOLTMETER
 // N.B. Note, ADC2 is already used as PP_PIN so beware of potential clashes
 // voltmeter pin is ADC2 on OPENEVSE_2
+#ifdef OPENEVSE_CCK
+#define VOLTMETER_PIN 3 // CCK board wires the voltmeter to ADC3
+#else
 #define VOLTMETER_PIN 2 // analog AC Line voltage voltmeter pin ADCx
+#endif
 #endif // VOLTMETER
 
 #ifdef OPENEVSE_2
