@@ -40,7 +40,8 @@
 #define ACLINE2_REG &PIND
 #define ACLINE2_IDX 4
 
-#ifdef VOLTMETER
+// pindefs.h is included before open_evse.h defines VOLTMETER, so test OPENEVSE_CCK too
+#if defined(VOLTMETER) || defined(OPENEVSE_CCK)
 // N.B. Note, ADC2 is already used as PP_PIN so beware of potential clashes
 // voltmeter pin is ADC2 on OPENEVSE_2
 #ifdef OPENEVSE_CCK
