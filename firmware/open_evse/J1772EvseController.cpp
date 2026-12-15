@@ -19,6 +19,7 @@
  * Boston, MA 02111-1307, USA.
  */
 #include "open_evse.h"
+#include <limits.h>
 
 #ifdef FT_ENDURANCE
 int g_CycleCnt = -1;
@@ -2248,6 +2249,7 @@ unsigned long J1772EVSEController::GetResetMs()
 
 
 #ifdef VOLTMETER
+#warning compiling voltmeter
 void J1772EVSEController::SetVoltmeter(uint16_t scale,uint32_t offset)
 {
   m_VoltScaleFactor = scale;
@@ -2258,12 +2260,41 @@ void J1772EVSEController::SetVoltmeter(uint16_t scale,uint32_t offset)
 
 uint32_t J1772EVSEController::ReadVoltmeter()
 {
-  unsigned int peak = 0;
+//  static int loop=0;
+  unsigned int count=0;
+  float avg=0;
+
   for(uint32_t start_time = millis(); (millis() - start_time) < VOLTMETER_POLL_INTERVAL; ) {
-    unsigned int val = adcVoltMeter.read();
-    if (val > peak) peak = val;
+    avg+= adcVoltMeter.read();
+    count++;
   }
-  m_Voltage = ((uint32_t)peak) * ((uint32_t)m_VoltScaleFactor) + m_VoltOffset;
+
+  avg=avg/(float)count*1504.08433445777-467200.271696769;
+  
+  m_Voltage = (float)m_VoltOffset + (float)m_VoltScaleFactor * avg;
+  
+//  loop++;
+//  if (loop>10) {
+//      loop=0;
+//
+//      Serial.print(" m_VoltOffset=");
+//      Serial.print( m_VoltOffset );
+//
+//      Serial.print(" m_VoltScaleFactor=");
+//      Serial.print( m_VoltScaleFactor );
+//
+//      Serial.print(" count=");
+//      Serial.print( count );
+//
+//      Serial.print(" avg=");
+//      Serial.print( avg );
+//
+//      Serial.print(" VAC=");
+//      Serial.print( m_Voltage );
+//
+//      Serial.println( "" );
+//}
+
   return m_Voltage;
 }
 #endif // VOLTMETER

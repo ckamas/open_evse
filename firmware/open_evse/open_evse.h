@@ -163,11 +163,31 @@ extern AutoCurrentCapacityController g_ACCController;
 // This is just a wild guess
 // #define VOLTMETER_SCALE_FACTOR (266)     // original guess
 //#define DEFAULT_VOLT_SCALE_FACTOR (262)        // calibrated for Craig K OpenEVSE II build
-#define DEFAULT_VOLT_SCALE_FACTOR (298)        // calibrated for lincomatic's OEII
+//#define DEFAULT_VOLT_SCALE_FACTOR (298)        // calibrated for lincomatic's OEII
+
+// cck voltage
+// for sine 0.707 method
+#define DEFAULT_VOLT_SCALE_FACTOR (2778)
+#define DEFAULT_VOLT_OFFSET (-5998)
+//! cck voltage
+
 // #define VOLTMETER_OFFSET_FACTOR (40000)  // original guess
 //#define DEFAULT_VOLT_OFFSET (46800)     // calibrated for Craig K OpenEVSE II build
-#define DEFAULT_VOLT_OFFSET (12018)     // calibrated for lincomatic's OEII
+//#define DEFAULT_VOLT_OFFSET (12018)     // calibrated for lincomatic's OEII
 #endif // OPENEVSE_2
+
+// Support for Chuck Kamas' modification to the UL OpenEVSE board, which has alternate wiring for a voltmeter for L1/L2.
+#define OPENEVSE_CCK
+#ifdef OPENEVSE_CCK
+#define VOLTMETER_POLL_INTERVAL (35)
+
+#define DEFAULT_VOLT_SCALE_FACTOR (1)
+#define DEFAULT_VOLT_OFFSET (0)
+
+// If the AC voltage is > 150000 mV, then it's L2. Else, L1.
+#define L2_VOLTAGE_THRESHOLD (150000)
+#define VOLTMETER
+#endif // OPENEVSE_CCK
 
 // GFI support
 #define GFI
@@ -466,7 +486,7 @@ extern AutoCurrentCapacityController g_ACCController;
 #ifdef VOLTMETER
 // N.B. Note, ADC2 is already used as PP_PIN so beware of potential clashes
 // voltmeter pin is ADC2 on OPENEVSE_2
-#define VOLTMETER_PIN 2 // analog AC Line voltage voltmeter pin ADCx
+#define VOLTMETER_PIN 3 // analog AC Line voltage voltmeter pin ADCx
 #endif // VOLTMETER
 #ifdef OPENEVSE_2
 // This pin must match the last write to CHARGING_PIN, modulo a delay. If
