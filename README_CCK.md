@@ -1,4 +1,4 @@
-# CCK AC voltmeter (branch `cck-voltmeter-latest`)
+# CCK AC voltmeter (branch `cck-voltmeter-dev`, upstream `dev` D9.4.3)
 
 Upstream OpenEVSE firmware plus support for the CCK-modified UL board, whose AC
 voltage sense is a **sine riding on a DC bias** on **ADC3**.
@@ -13,6 +13,13 @@ voltage sense is a **sine riding on a DC bias** on **ADC3**.
 | ADC pin | ADC2 | ADC3 |
 | Math | uint32 | integer only (no float on the AVR); result clamped at 0 |
 
+ADC3 is the same pin (PC3) as upstream's front-panel button. The button code
+only compiles with `BTN_MENU`, which this build does not define. **Do not enable
+`BTN_MENU` on this board.**
+
+The build extends `env:m328p_core_lcd` and uses about 95% of flash, so there is
+little room to enable more features.
+
 Conversion: `mV = rms_counts * scale + offset` where `scale` (uint16, mV per
 RMS count) and `offset` (int32, mV) are stored in EEPROM and set with `$SM`.
 Defaults in `open_evse.h` are 2778 / -5998 (from the earlier "sine 0.707"
@@ -22,17 +29,15 @@ The voltmeter blocks `Update()` for 100 ms once per second. If that is too
 intrusive, tune `VOLTMETER_UPDATE_MS` (do not shorten `VOLTMETER_POLL_INTERVAL`
 below a whole number of cycles for both 50 and 60 Hz).
 
-## Build and flash (no PlatformIO needed)
+## Build and flash
 
 ```
-git clone --depth 1 https://github.com/arduino/ArduinoCore-avr ~/local/ArduinoCore-avr
-git -C ~/local/ArduinoCore-avr fetch --depth 1 origin tag 1.8.3 && git -C ~/local/ArduinoCore-avr checkout 1.8.3
-make            # -> build/openevse_cck.hex   (make VARIANT=stock for no CCK changes)
+python3 -m venv ~/local/pio-venv && ~/local/pio-venv/bin/pip install platformio   # once
+make            # -> .pio/build/m328p_CCK/firmware.hex   (make VARIANT=stock for no CCK changes)
 make flash      # avrdude stk500v2 on /dev/ttyACM0 (override: make flash PORT=/dev/ttyUSB0)
 ```
 
-Core 1.8.3 is required (newer cores need a newer avr-libc). With PlatformIO the
-equivalent is `pio run -e m328p_CCK -t upload`.
+`pio run -e m328p_CCK -t upload` is equivalent.
 
 ## Calibration
 
