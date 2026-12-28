@@ -59,11 +59,11 @@ A chip erase wipes EEPROM (EESAVE fuse is off). Send:
 ## Programmer notes
 
 - Mega 2560 running ArduinoISP on /dev/ttyACM0: `-c stk500v1 -b 19200`, through
-  `backups/ispbridge.py <port> <pty-link>`.
+  `utils/cck_isp/ispbridge.py <port> <pty-link>`.
 - `make flash` / PlatformIO upload use `stk500v2`, which only reaches the Mega's
   own bootloader.
 - Do not use avrdude `-U eeprom:` with this programmer: addresses are mishandled
-  and verify still passes. Use `backups/eeprom_read_bytewise.py` to read.
+  and verify still passes. Use `utils/cck_isp/eeprom_read_bytewise.py` to read.
 - Keep the programmer disconnected while the unit is on mains power.
 
 ## Not yet checked
